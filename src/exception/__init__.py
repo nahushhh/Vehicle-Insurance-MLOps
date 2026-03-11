@@ -1,0 +1,52 @@
+import sys
+import logging
+
+def error_message_detail(error: Exception, error_detail: sys) -> str:
+    """
+    Extracts detailed error information including file name, line number, and the error message.
+
+    :param error: The exception that occurred.
+    :param error_detail: The sys module to access traceback details.
+    :return: A formatted error message string.
+    """
+
+    # Extracting the traceback details to get the file name and line number where the error occurred.
+    _, _, exc_tb = error_detail.exc_info()
+
+    # Getting the file name from the traceback object.
+    file_name = exc_tb.tb_frame.f_code.co_filename
+
+    # Getting the line number from the traceback object.
+    line_number = exc_tb.tb_lineno
+
+    # Formatting the error message to include the file name, line number, and the error message.
+    error_message = f"Error occurred in python script: [{file_name}] at line number [{line_number}]: {str(error)}"
+
+    # Logging the error message using the logging module.
+    logging.error(error_message)
+
+    return error_message
+
+class MyException(Exception):
+    """
+    Custom exception class for handling errors in the US visa application.
+    """
+
+    def __init__(self, error_message: Exception, error_detail: sys):
+        """
+        Initializes the USvisaException with a detailed error message.
+        :param error_message: A string describing the error.
+        :param error_detail: The sys module to access traceback details.
+        """
+        # Calling the constructor of the base Exception class with the error message.
+        super().__init__(error_message)
+
+        # Creating a detailed error message using the error_message_detail function and storing it in an instance variable.
+        self.error_message = error_message_detail(error_message, error_detail)
+    
+    def __str__(self):
+        """
+        Returns the string representation of the error message.
+        """
+        # When the exception is converted to a string, it will return the detailed error message.
+        return self.error_message
